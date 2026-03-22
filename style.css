@@ -1,0 +1,361 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    background: #0a0a1a;
+    color: #ffffff;
+    overflow: hidden;
+    height: 100vh;
+}
+
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100vh;
+    cursor: crosshair;
+}
+
+/* === UI ОВЕРЛЕЙ (справа, компактный) === */
+.ui-overlay {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 100;
+    background: linear-gradient(135deg, rgba(20, 20, 40, 0.98), rgba(30, 30, 60, 0.98));
+    backdrop-filter: blur(10px);
+    border-radius: 15px;
+    border: 2px solid rgba(100, 150, 255, 0.5);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    width: 280px;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.ui-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(100, 150, 255, 0.3);
+    cursor: move;
+}
+
+.ui-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    color: #6495ff;
+    font-size: 1.2rem;
+    text-shadow: 0 0 10px rgba(100, 149, 255, 0.5);
+}
+
+.toggle-btn {
+    background: rgba(100, 150, 255, 0.3);
+    border: 1px solid rgba(100, 150, 255, 0.5);
+    border-radius: 8px;
+    color: #fff;
+    width: 35px;
+    height: 35px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: all 0.3s;
+}
+
+.toggle-btn:hover {
+    background: rgba(100, 150, 255, 0.5);
+}
+
+.ui-content {
+    padding: 15px 20px;
+    transition: all 0.3s;
+}
+
+.ui-content.collapsed {
+    display: none;
+}
+
+.control-group {
+    margin-bottom: 15px;
+}
+
+.control-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #c0c0e0;
+    font-size: 0.9rem;
+}
+
+.control-group input[type="range"] {
+    width: 100%;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(100, 100, 150, 0.4);
+    outline: none;
+    -webkit-appearance: none;
+}
+
+.control-group input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6495ff, #4060ff);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(100, 149, 255, 0.5);
+}
+
+.wind-display {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(0, 0, 0, 0.3);
+    padding: 8px 12px;
+    border-radius: 8px;
+}
+
+#windDirection {
+    font-size: 1.5rem;
+    color: #6495ff;
+}
+
+#windValueText {
+    color: #fff;
+    font-weight: 600;
+}
+
+.control-group select {
+    width: 100%;
+    padding: 10px;
+    background: rgba(30, 30, 60, 0.9);
+    border: 1px solid rgba(100, 150, 255, 0.5);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.fire-btn {
+    width: 100%;
+    padding: 15px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(135deg, #ff4757, #ff6b81);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 5px 25px rgba(255, 71, 87, 0.5);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.fire-btn:hover:not(:disabled) {
+    transform: scale(1.03);
+    box-shadow: 0 10px 35px rgba(255, 71, 87, 0.7);
+}
+
+.fire-btn:disabled {
+    background: #555;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+    opacity: 0.6;
+}
+
+.reset-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    background: linear-gradient(135deg, #6495ff, #4060ff);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.reset-btn:hover {
+    box-shadow: 0 5px 25px rgba(100, 149, 255, 0.5);
+}
+
+.stats {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 2px solid rgba(100, 150, 255, 0.3);
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    color: #a0a0c0;
+    font-size: 0.9rem;
+}
+
+.stat-row b {
+    color: #6495ff;
+    font-size: 1.1rem;
+}
+
+/* === СТАТИСТИКА ПОЛЁТА (сверху) === */
+.flight-stats {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    background: linear-gradient(135deg, rgba(20, 20, 40, 0.95), rgba(30, 30, 60, 0.95));
+    backdrop-filter: blur(10px);
+    padding: 12px 25px;
+    border-radius: 10px;
+    border: 2px solid rgba(100, 150, 255, 0.5);
+    display: flex;
+    gap: 25px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.5);
+}
+
+.flight-stats span {
+    color: #a0a0c0;
+    font-size: 0.9rem;
+}
+
+.flight-stats b {
+    color: #00ff88;
+    font-size: 1.1rem;
+    margin-left: 5px;
+}
+
+/* === МИНИ-КАРТА (внизу справа) === */
+.minimap-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 90;
+    background: rgba(20, 20, 40, 0.95);
+    border: 2px solid rgba(100, 150, 255, 0.5);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#minimap {
+    width: 200px;
+    height: 120px;
+    display: block;
+}
+
+/* === СООБЩЕНИЕ О ПОПАДАНИИ === */
+.hit-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3rem;
+    font-weight: 700;
+    color: #ff4757;
+    text-shadow: 0 0 30px rgba(255, 71, 87, 1);
+    z-index: 200;
+    pointer-events: none;
+    transition: transform 0.3s;
+}
+
+.hit-message.active {
+    transform: translate(-50%, -50%) scale(1);
+    animation: pulse 0.5s ease;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.2); }
+}
+
+/* === ЭКРАН ПОБЕДЫ === */
+.game-over-screen {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.95);
+    z-index: 300;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.game-over-screen.active {
+    display: flex;
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.game-over-screen h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 3rem;
+    color: #6495ff;
+    margin-bottom: 20px;
+    text-shadow: 0 0 30px rgba(100, 149, 255, 0.7);
+}
+
+.game-over-screen p {
+    font-size: 1.4rem;
+    color: #c0c0e0;
+    margin-bottom: 30px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+.restart-btn {
+    padding: 20px 50px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(135deg, #6495ff, #4060ff);
+    color: white;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 10px 40px rgba(100, 149, 255, 0.5);
+}
+
+.restart-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 50px rgba(100, 149, 255, 0.7);
+}
+
+/* === АДАПТИВ === */
+@media (max-width: 768px) {
+    .ui-overlay {
+        right: 10px;
+        top: 10px;
+        width: 250px;
+    }
+    
+    .flight-stats {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+    
+    .minimap-container {
+        bottom: 10px;
+        right: 10px;
+    }
+    
+    #minimap {
+        width: 150px;
+        height: 100px;
+    }
+}
